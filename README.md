@@ -7,12 +7,25 @@
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT%20Bearer-E85D26?style=flat-square&logo=jsonwebtokens&logoColor=white)
-![Database](https://img.shields.io/badge/Database-MySQL%20%2F%20PostgreSQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Status](https://img.shields.io/badge/API-RESTful%20JSON-22C55E?style=flat-square)
+![Database](https://img.shields.io/badge/Database-MySQL%20%2F%20PostgreSQL-4479A1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Deploy-Skalo%20Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Status](https://img.shields.io/badge/Live-Online-22C55E?style=flat-square)
 
 *Dibangun dengan Laravel 12 — dilengkapi Autentikasi JWT + Token Blacklist, Otorisasi Berbasis Role (RBAC), Creator Studio CRUD, Koleksi Pengguna, File Upload Thumbnail, dan Konfigurasi CORS.*
 
+**[🌐 Live API Endpoint](https://flipplay-api.cgk.apps.skalo.cloud/api/media)** • **[▶ Live Web App](https://front.studenthub.my.id)** • **[💻 Frontend Repository](https://github.com/NaufalArkaan/flipplay-frontend)**
+
 </div>
+
+---
+
+## Live Deployment
+
+| Layanan | Platform | URL |
+| :--- | :--- | :--- |
+| **Backend REST API** | Skalo Cloud (Docker + PostgreSQL, Region Jakarta) | `https://flipplay-api.cgk.apps.skalo.cloud/api` |
+| **Sample Public Endpoint** | `GET /api/media` | [https://flipplay-api.cgk.apps.skalo.cloud/api/media](https://flipplay-api.cgk.apps.skalo.cloud/api/media) |
+| **Frontend Web App** | Vercel (Custom Domain) | [https://front.studenthub.my.id](https://front.studenthub.my.id) |
 
 ---
 
@@ -92,6 +105,9 @@ flipplay-api/
 ├── routes/
 │   ├── api.php                                # Definisi 14 endpoint REST API
 │   └── console.php                            # Custom command: php artisan demo:reset
+├── Dockerfile                                 # Image PHP 8.3 + Apache + pdo_pgsql + pdo_mysql + gd
+├── docker-entrypoint.sh                       # Auto-migrate, conditional seeder, & storage:link
+├── .dockerignore                              # Pengecualian file sensitif & cache saat build Docker
 ├── .env.example                               # Template variabel environment (tanpa kredensial)
 └── FlipPlay_API_Modul5.postman_collection.json
 ```
@@ -152,7 +168,8 @@ Server berjalan di **`http://127.0.0.1:8000`** dengan Base URL API **`http://127
 
 ## Dokumentasi Endpoint API
 
-**Base URL:** `http://127.0.0.1:8000/api`  
+**Base URL Lokal:** `http://127.0.0.1:8000/api`  
+**Base URL Production:** `https://flipplay-api.cgk.apps.skalo.cloud/api`  
 **Header Default:** `Accept: application/json`  
 **Header Protected:** `Authorization: Bearer <token>`
 
