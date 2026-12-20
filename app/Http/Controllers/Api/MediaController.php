@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
+    private function mediaDisk(): string
+    {
+        return (string) config('filesystems.media_disk', 'public');
+    }
+
     /**
      * GET /api/media (Public) & GET /api/creator/media (Creator Studio)
      * Menampilkan daftar seluruh media (mendukung filter pencarian ?title=...)
@@ -49,7 +54,7 @@ class MediaController extends Controller
         unset($data['thumbnail']);
 
         if ($request->hasFile('thumbnail')) {
-            $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', 'public');
+            $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', $this->mediaDisk());
         }
 
         $media = Media::create($data);
@@ -102,12 +107,13 @@ class MediaController extends Controller
         unset($data['thumbnail']);
 
         if ($request->hasFile('thumbnail')) {
+            $disk = $this->mediaDisk();
             // Hapus file thumbnail lama jika ada agar storage tidak menumpuk
-            if ($media->thumbnail_path && Storage::disk('public')->exists($media->thumbnail_path)) {
-                Storage::disk('public')->delete($media->thumbnail_path);
+            if ($media->thumbnail_path && Storage::disk($disk)->exists($media->thumbnail_path)) {
+                Storage::disk($disk)->delete($media->thumbnail_path);
             }
 
-            $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', 'public');
+            $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', $disk);
         }
 
         $media->update($data);
@@ -134,8 +140,9 @@ class MediaController extends Controller
             ], 404);
         }
 
-        if ($media->thumbnail_path && Storage::disk('public')->exists($media->thumbnail_path)) {
-            Storage::disk('public')->delete($media->thumbnail_path);
+        $disk = $this->mediaDisk();
+        if ($media->thumbnail_path && Storage::disk($disk)->exists($media->thumbnail_path)) {
+            Storage::disk($disk)->delete($media->thumbnail_path);
         }
 
         $media->delete();
