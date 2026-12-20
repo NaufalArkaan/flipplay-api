@@ -1,0 +1,5 @@
+php artisan demo:reset
+php artisan serve
+
+auth.php
+User.php

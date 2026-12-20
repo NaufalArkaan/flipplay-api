@@ -17,6 +17,10 @@ class MediaResource extends JsonResource
             'status' => $this->status,
             'episodes' => $this->episodes,
             'score' => (float) $this->score,
+            'thumbnail_path' => $this->thumbnail_path,
+            'thumbnail_url' => $this->thumbnail_path
+                ? asset('storage/' . $this->thumbnail_path)
+                : null,
             // Relasi ditampilkan secara dinamis jika di-load menggunakan eager loading
             'collected_by_users' => UserResource::collection($this->whenLoaded('users')),
             'created_at' => $this->created_at?->toISOString(),

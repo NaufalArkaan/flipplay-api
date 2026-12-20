@@ -2,21 +2,21 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Models\Media;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang boleh diisi lewat mass assignment.
+     * 'role' SENGAJA tidak dimasukkan agar tidak bisa disuntik dari request register.
      *
      * @var list<string>
      */
@@ -48,7 +48,30 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    public function media(): BelongsToMany{
+
+    /**
+     * Relasi Many-to-Many ke Media (koleksi user)
+     */
+    public function media(): BelongsToMany
+    {
         return $this->belongsToMany(Media::class, 'media_user')->withTimestamps();
+    }
+
+    /**
+     * Identifier yang disimpan di dalam klaim 'sub' pada token JWT.
+     */
+    public function getJWTIdentifier(): mixed
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * Klaim tambahan (custom claims) pada payload JWT.
+     */
+    public function getJWTCustomClaims(): array
+    {
+        return [
+            'role' => $this->role,
+        ];
     }
 }

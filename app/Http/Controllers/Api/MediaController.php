@@ -9,23 +9,23 @@ use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
     /**
-     * GET /api/media
+     * GET /api/media (Public) & GET /api/creator/media (Creator Studio)
      * Menampilkan daftar seluruh media (mendukung filter pencarian ?title=...)
      */
     public function index(Request $request): JsonResponse
     {
         $query = Media::query();
 
-        // Query filter pencarian berdasarkan judul
         if ($request->has('title') && !empty($request->query('title'))) {
-            $query->where('title', 'like', '%' . $request->query('title') . '%');
+            $keyword = strtolower($request->query('title'));
+            $query->whereRaw('LOWER(title) LIKE ?', ['%' . $keyword . '%']);
         }
 
-        // Opsional: eager load users jika parameter include_users=true
         if ($request->boolean('include_users')) {
             $query->with('users');
         }
@@ -40,12 +40,19 @@ class MediaController extends Controller
     }
 
     /**
-     * POST /api/media
-     * Menambahkan media baru (Status Code: 201 Created)
+     * POST /api/creator/media
+     * Menambahkan konten media baru beserta upload thumbnail (opsional)
      */
     public function store(StoreMediaRequest $request): JsonResponse
     {
-        $media = Media::create($request->validated());
+        $data = $request->validated();
+        unset($data['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', 'public');
+        }
+
+        $media = Media::create($data);
 
         return response()->json([
             'success' => true,
@@ -55,7 +62,7 @@ class MediaController extends Controller
     }
 
     /**
-     * GET /api/media/{id}
+     * GET /api/media/{id} (Public) & GET /api/creator/media/{id} (Creator Studio)
      * Menampilkan detail media beserta user yang mengoleksinya (Eager Loading)
      */
     public function show(int $id): JsonResponse
@@ -77,8 +84,8 @@ class MediaController extends Controller
     }
 
     /**
-     * PUT/PATCH /api/media/{id}
-     * Mengupdate data media
+     * PUT/PATCH /api/creator/media/{id}
+     * (Atau POST dengan _method=PATCH untuk upload file via multipart/form-data)
      */
     public function update(UpdateMediaRequest $request, int $id): JsonResponse
     {
@@ -91,7 +98,19 @@ class MediaController extends Controller
             ], 404);
         }
 
-        $media->update($request->validated());
+        $data = $request->validated();
+        unset($data['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            // Hapus file thumbnail lama jika ada agar storage tidak menumpuk
+            if ($media->thumbnail_path && Storage::disk('public')->exists($media->thumbnail_path)) {
+                Storage::disk('public')->delete($media->thumbnail_path);
+            }
+
+            $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', 'public');
+        }
+
+        $media->update($data);
 
         return response()->json([
             'success' => true,
@@ -101,8 +120,8 @@ class MediaController extends Controller
     }
 
     /**
-     * DELETE /api/media/{id}
-     * Menghapus media dari katalog
+     * DELETE /api/creator/media/{id}
+     * Menghapus media dari katalog beserta file thumbnail-nya di storage
      */
     public function destroy(int $id): JsonResponse
     {
@@ -113,6 +132,10 @@ class MediaController extends Controller
                 'success' => false,
                 'message' => "Media dengan ID {$id} tidak ditemukan.",
             ], 404);
+        }
+
+        if ($media->thumbnail_path && Storage::disk('public')->exists($media->thumbnail_path)) {
+            Storage::disk('public')->delete($media->thumbnail_path);
         }
 
         $media->delete();

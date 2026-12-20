@@ -5,26 +5,30 @@ namespace Database\Seeders;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Buat User Contoh
+        // 1. Buat User Biasa (role otomatis default = 'user')
         $user1 = User::create([
             'name' => 'Naufal',
             'email' => 'naufal@example.com',
-            'password' => Hash::make('password123'),
+            'password' => 'password123',
         ]);
 
         $user2 = User::create([
             'name' => 'OtakuUser',
             'email' => 'otaku@example.com',
-            'password' => Hash::make('password123'),
+            'password' => 'password123',
         ]);
 
-        // 2. Data Media (dari Modul 3)
+        // 2. Panggil CreatorSeeder untuk membuat akun role 'creator' (User ID 3)
+        $this->call([
+            CreatorSeeder::class,
+        ]);
+
+        // 3. Data Media Awal (ID 1 - 4)
         $m1 = Media::create([
             'title' => 'Frieren: Beyond Journey\'s End',
             'type' => 'Anime',
@@ -61,7 +65,7 @@ class DatabaseSeeder extends Seeder
             'score' => 9.1,
         ]);
 
-        // 3. Tambahkan ke koleksi user contoh
+        // 4. Relasi koleksi awal untuk User ID 1 (Naufal)
         $user1->media()->attach([$m1->id, $m2->id]);
     }
 }

@@ -1,0 +1,1507 @@
+{
+	"info": {
+		"_postman_id": "f5b8e142-9c31-4a7e-b210-9f4e7c8a5026",
+		"name": "FlipPlay REST API - Demo Modul 5",
+		"description": "Postman Collection lengkap siap pakai untuk pengujian Demo Modul 5 Praktikum Pemrograman Web (JWT Auth, Middleware & Proteksi Route, RBAC User vs Creator, Creator Studio CRUD, File Upload Thumbnail, dan Logout Blacklist).\n\nCARA PAKAI CEPAT:\n1. Jalankan `php artisan demo:reset` lalu `php artisan serve`\n2. Import file JSON ini ke Postman\n3. Jalankan request berurutan dari Folder 1 sampai Folder 5 (Token User & Creator otomatis tersimpan saat Login!)\n4. Khusus 3 request Upload File di Folder 4 (#24, #25b, #27), cukup klik 'Select Files' pada baris `thumbnail` untuk memilih file di PC Anda.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://127.0.0.1:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "userToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "creatorToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "createdMediaId",
+			"value": "5",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Public Routes & Proteksi Auth",
+			"auth": {
+				"type": "noauth"
+			},
+			"item": [
+				{
+					"name": "[Happy] 01. Public - Get All Media (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Returns seeded media list', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.success).to.eql(true);",
+									"    pm.expect(json.data.length).to.be.at.least(4);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 02. Public - Search Media by Title (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/media?title=Titan",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"media"
+							],
+							"query": [
+								{
+									"key": "title",
+									"value": "Titan"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 03. Public - Get Media Detail ID 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/media/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"media",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 04. Public - Get Media Not Found (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 404 Not Found', function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/media/999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"media",
+								"999"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 05. Protected - Get Me Tanpa Token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 401 Unauthorized', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 06. Protected - Get Collection Tanpa Token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 401 Unauthorized', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/1/collection",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"1",
+								"collection"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 07. Protected - Creator Studio Tanpa Token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 401 Unauthorized', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/creator/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Autentikasi JWT (Register & Login)",
+			"auth": {
+				"type": "noauth"
+			},
+			"item": [
+				{
+					"name": "[Happy] 08. Register User + Tes Suntik Role Creator (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Role tetap default user meski mengirim role creator', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.user.role).to.eql('user');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Budi Pratama\",\n    \"email\": \"budi@example.com\",\n    \"password\": \"password123\",\n    \"role\": \"creator\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 09. Register Gagal - Email Duplikat & Validasi (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 422 Unprocessable Content', function () {",
+									"    pm.response.to.have.status(422);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"\",\n    \"email\": \"budi@example.com\",\n    \"password\": \"123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 10. Login Gagal - Password Salah (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 401 Unauthorized', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"naufal@example.com\",\n    \"password\": \"password_salah\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 11. Login Role USER - Auto Save userToken (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test('Role is user & token returned', function () {",
+									"    pm.expect(json.user.role).to.eql('user');",
+									"    pm.expect(json.token).to.be.a('string').and.not.empty;",
+									"});",
+									"if (json.token) {",
+									"    pm.collectionVariables.set('userToken', json.token);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"naufal@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 12. Login Role CREATOR - Auto Save creatorToken (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test('Role is creator & token returned', function () {",
+									"    pm.expect(json.user.role).to.eql('creator');",
+									"    pm.expect(json.token).to.be.a('string').and.not.empty;",
+									"});",
+									"if (json.token) {",
+									"    pm.collectionVariables.set('creatorToken', json.token);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"creator@flipplay.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Role USER (Protected Routes & Penolakan RBAC)",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{userToken}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "[Happy] 13. Auth Me - Profil User (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Returns authenticated user Naufal', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.user.email).to.eql('naufal@example.com');",
+									"    pm.expect(json.user.role).to.eql('user');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 14. Collection - Get Koleksi User 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/1/collection",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"1",
+								"collection"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 15. Collection - Tambah Media ID 3 (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"media_id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/1/collection",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"1",
+								"collection"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 16. Collection - Tambah Duplikat Media ID 3 (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 422 Unprocessable Content', function () {",
+									"    pm.response.to.have.status(422);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"media_id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/1/collection",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"1",
+								"collection"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 17. Collection - Hapus Media ID 3 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/1/collection/3",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"1",
+								"collection",
+								"3"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 18. RBAC - User Akses GET Creator Studio (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 403 Forbidden', function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/creator/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 19. RBAC - User Akses POST Creator Studio (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 403 Forbidden', function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Konten Ilegal User\",\n    \"type\": \"Anime\",\n    \"genre\": \"Action\",\n    \"status\": \"Ongoing\",\n    \"episodes\": 12,\n    \"score\": 8.0\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/creator/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 20. RBAC - User Akses PATCH Creator Studio (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 403 Forbidden', function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"score\": 9.9\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/creator/media/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 21. RBAC - User Akses DELETE Creator Studio (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 403 Forbidden', function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/creator/media/4",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media",
+								"4"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. CREATOR STUDIO (CRUD & File Upload - Khusus Creator)",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{creatorToken}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "[Happy] 22. Auth Me - Profil Creator (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Role is creator', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.user.role).to.eql('creator');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 23. Creator Studio - Get All Media (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/creator/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 24. Creator Studio - Create Media + Upload Thumbnail (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"if (json.data && json.data.id) {",
+									"    pm.collectionVariables.set('createdMediaId', String(json.data.id));",
+									"}",
+									"pm.test('Response memiliki data media baru', function () {",
+									"    pm.expect(json.data.title).to.eql('Solo Leveling');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "Solo Leveling",
+									"type": "text"
+								},
+								{
+									"key": "type",
+									"value": "Anime",
+									"type": "text"
+								},
+								{
+									"key": "genre",
+									"value": "Action, Fantasy",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "Ongoing",
+									"type": "text"
+								},
+								{
+									"key": "episodes",
+									"value": "12",
+									"type": "text"
+								},
+								{
+									"key": "score",
+									"value": "8.7",
+									"type": "text"
+								},
+								{
+									"key": "thumbnail",
+									"description": "Klik 'Select Files' dan pilih gambar (.jpg/.png/.webp, maks 2MB)",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/creator/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 25a. Creator Studio - Validasi Input Gagal / Duplikat (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 422 Unprocessable Content', function () {",
+									"    pm.response.to.have.status(422);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Attack on Titan\",\n    \"genre\": \"\",\n    \"status\": \"Draft\",\n    \"episodes\": 0,\n    \"score\": 15\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/creator/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 25b. Creator Studio - Upload File Bukan Gambar (422)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 422 Unprocessable Content', function () {",
+									"    pm.response.to.have.status(422);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "Bleach Thousand Year Blood War",
+									"type": "text"
+								},
+								{
+									"key": "type",
+									"value": "Anime",
+									"type": "text"
+								},
+								{
+									"key": "genre",
+									"value": "Action, Supernatural",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "Ongoing",
+									"type": "text"
+								},
+								{
+									"key": "episodes",
+									"value": "26",
+									"type": "text"
+								},
+								{
+									"key": "score",
+									"value": "9.0",
+									"type": "text"
+								},
+								{
+									"key": "thumbnail",
+									"description": "Pilih file BUKAN gambar (misal .pdf / .txt / .docx) atau file > 2MB untuk menguji error 422",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/creator/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 26. Creator Studio - Get Detail Media Baru (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/creator/media/{{createdMediaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media",
+								"{{createdMediaId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 27. Creator Studio - Update Media + Ganti Thumbnail (POST _method=PATCH) (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Score dan status terupdate', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.data.score).to.eql(9.2);",
+									"    pm.expect(json.data.status).to.eql('Finished');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "_method",
+									"value": "PATCH",
+									"type": "text"
+								},
+								{
+									"key": "score",
+									"value": "9.2",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "Finished",
+									"type": "text"
+								},
+								{
+									"key": "thumbnail",
+									"description": "Klik 'Select Files' dan pilih gambar kedua untuk mengganti thumbnail lama",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/creator/media/{{createdMediaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media",
+								"{{createdMediaId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 28. Creator Studio - Update Teks Saja via PATCH JSON (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"episodes\": 25,\n    \"score\": 9.4\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/creator/media/{{createdMediaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media",
+								"{{createdMediaId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Happy] 29. Creator Studio - Delete Media Baru (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/creator/media/{{createdMediaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media",
+								"{{createdMediaId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 30. Creator Studio - Delete Media Not Found (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 404 Not Found', function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/creator/media/999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"creator",
+								"media",
+								"999"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Logout & JWT Blacklist Test",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{userToken}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "[Happy] 31. Logout User - Masukkan Token ke Blacklist (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					}
+				},
+				{
+					"name": "[Failure] 32. Blacklist Check - Pakai Ulang Token Logout (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Token yang sudah logout ditolak dengan 401 Unauthorized', function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

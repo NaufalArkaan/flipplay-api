@@ -19,6 +19,7 @@ class Media extends Model
         'status',
         'episodes',
         'score',
+        'thumbnail_path',
     ];
 
     protected $casts = [

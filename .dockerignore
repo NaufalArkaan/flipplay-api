@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+public/storage
+tests
+PANDUAN_*.md
+MATERI_*.md
+note.txt
+FlipPlay_API_Modul4.postman_collection.json
